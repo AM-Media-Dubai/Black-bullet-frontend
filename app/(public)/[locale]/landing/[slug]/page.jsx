@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LandingLeadForm from "@/components/cms/LandingLeadForm";
 import LandingCTA from "@/components/cms/LandingCTA";
-import api from "@/lib/api";
+import { pickLocalizedText } from "@/lib/pickLocalizedText";
 
 async function getLandingData(slug) {
   try {
@@ -19,25 +19,33 @@ async function getLandingData(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const data = await getLandingData(slug);
   if (!data) return { title: "Not Found" };
 
   return {
-    title: data.metaTitle?.en || data.title,
-    description: data.metaDescription?.en || "",
+    title: pickLocalizedText(data.metaTitle, locale) || data.title,
+    description: pickLocalizedText(data.metaDescription, locale),
   };
 }
 
 export default async function LandingPage({ params }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const data = await getLandingData(slug);
 
   if (!data) {
     notFound();
   }
 
-  const content = data.variant.content || {};
+  const rawContent = data.variant.content || {};
+  // The admin form saves these fields as { en, ar }; older pages may hold plain strings.
+  const content = {
+    ...rawContent,
+    headline: pickLocalizedText(rawContent.headline, locale),
+    subHeadline: pickLocalizedText(rawContent.subHeadline, locale),
+    ctaText: pickLocalizedText(rawContent.ctaText, locale),
+    callCtaText: pickLocalizedText(rawContent.callCtaText, locale),
+  };
 
   return (
     <div className="min-h-screen bg-background text-on-surface">

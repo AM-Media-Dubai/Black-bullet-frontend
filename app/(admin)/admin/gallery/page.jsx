@@ -5,6 +5,7 @@ import AdminSidebar from "@/components/AdminSidebar";
 import useSWR from "swr";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
+import { pickLocalizedText } from "@/lib/pickLocalizedText";
 
 const fetcher = (url) => api.get(url).then((res) => res.data);
 
@@ -56,7 +57,7 @@ export default function GalleryPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.thumbnail || item.url}
-                      alt={item.title}
+                      alt={pickLocalizedText(item.altText) || pickLocalizedText(item.title)}
                       className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
@@ -70,10 +71,10 @@ export default function GalleryPage() {
                   </div>
                   <div className="p-4">
                     <p className="text-[10px] font-headline font-bold text-primary tracking-widest uppercase mb-1">
-                      {item.category || "Uncategorized"}
+                      {pickLocalizedText(item.category) || "Uncategorized"}
                     </p>
                     <h3 className="text-sm font-headline font-black text-black truncate">
-                      {item.title}
+                      {pickLocalizedText(item.title)}
                     </h3>
                   </div>
                 </div>
